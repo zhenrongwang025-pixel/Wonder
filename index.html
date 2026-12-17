@@ -3081,16 +3081,17 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     else alert('上傳失敗：' + ((res && res.msg) || '請檢查 Worker 設定'));
   }
 
-  async function download() {
-    var pwd = getPwd(); if (!pwd) return;
-    if (!(await auth(pwd))) { clearPwd(); alert('密碼錯誤，請再按一次重新輸入'); return; }
-    var r = await fetch(API + '/api/journal/get', { cache: 'no-store' });
-    var res = await r.json();
-    if (!res || !res.data) { alert('雲端還沒有資料，請先在一台裝置按「上傳雲端」'); return; }
-    if (!confirm('會用雲端資料「覆蓋」這台裝置目前的資料，然後重新整理，確定嗎？')) return;
-    try { localStorage.setItem(KEY, JSON.stringify(res.data)); } catch (e) { alert('本機寫入失敗'); return; }
-    location.reload();
-  }
+  异步函数 download() {
+  var pwd = getPwd(); if (!pwd) return;
+  if (!(await auth(pwd))) {clearPwd(); alert('密码错误，请再按一次重新输入'); return; }
+  var r = await fetch(API + '/api/journal/get', { cache: 'no-store' });
+  var res = await r.json();
+  if (!res || !res.data) {alert('云端还没有数据，请先在某个装置按「上传云端」'); return; }
+  if (!confirm('将使用云端资料「覆盖」此台安装当前资料，然后重新整理，确定吗？')) return;
+  尝试 { localStorage.setItem(KEY, JSON.stringify(res.data)); } catch (e) {alert('本机写入失败'); return; }
+  location.reload();
+}
+
 
   document.addEventListener('DOMContentLoaded', function () {
     var up = document.getElementById('wjCloudUp');
