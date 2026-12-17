@@ -449,6 +449,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10"/><path d="m8 7 4-4 4 4"/><path d="M4 14v4a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4"/></svg>
         備份 / 還原
       </button>
+      <button class="btn btn-ghost" id="wjCloudUp" type="button" title="把這台裝置的資料上傳到雲端（覆蓋雲端）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17h1a4 4 0 0 0 .6-7.96A6 6 0 0 0 7 8.5 4.5 4.5 0 0 0 7.5 17H8"/><path d="M12 21V11"/><path d="m8.5 14.5 3.5-3.5 3.5 3.5"/></svg>
+        上傳雲端
+      </button>
+      <button class="btn btn-ghost" id="wjCloudDown" type="button" title="從雲端拉最新資料，覆蓋這台裝置並重新整理">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17h1a4 4 0 0 0 .6-7.96A6 6 0 0 0 7 8.5 4.5 4.5 0 0 0 7.5 17H8"/><path d="M12 11v10"/><path d="m8.5 17.5 3.5 3.5 3.5-3.5"/></svg>
+        下載雲端
+      </button>
       <button class="btn btn-primary" id="btnExportXlsx" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 18v2h16v-2"/></svg>
         匯出表格
@@ -766,197 +774,6 @@
 </div>
 
 <div class="toast" id="toast"><span class="msg"></span><button type="button" id="toastAct" hidden></button></div>
-
-
-<!-- ===== 雲端登入遮罩 ===== -->
-<div id="wjCloudMask" style="position:fixed;inset:0;z-index:9999;background:#f4f4f5;display:flex;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(16,24,40,.14);max-width:360px;width:100%;padding:24px;box-sizing:border-box">
-    <h3 style="margin:0 0 6px;font-size:18px;color:#111827">Wonder 工作日誌</h3>
-    <p id="wjCloudHi" style="margin:0 0 14px;color:#6b7280;font-size:13px">請輸入登入密碼（資料存雲端，多裝置共用）</p>
-    <div id="wjCloudLogin">
-      <input id="wjCloudPwd" type="password" placeholder="輸入密碼" autocomplete="current-password"
-             style="width:100%;padding:11px;border:1px solid #d1d5db;border-radius:10px;font-size:15px;box-sizing:border-box">
-      <button id="wjCloudGo" type="button"
-              style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:15px;font-weight:600;cursor:pointer">登入</button>
-    </div>
-    <div id="wjCloudMsg" style="margin-top:10px;font-size:13px;color:#dc2626;min-height:18px"></div>
-  </div>
-</div>
-
-<!-- ===== 雲端同步外掛 ===== -->
-<script>
-// ===== Wonder 工作日誌 · 雲端同步外掛（放在 core-js 之前）=====
-(function () {
-  /* ======== ① 只改這一行：你的 Worker 網址（結尾不要斜線） ======== */
-  var API = 'https://wonder.zhenrongwang025.workers.dev/api/journal';
-
-  var KEY = 'claim-records-v1';       // App 原本存資料的鍵，不要改
-  var PK  = 'wj_cloud_pwd_v1';        // 本機記住密碼用的鍵
-
-  var origGet = Storage.prototype.getItem;
-  var origSet = Storage.prototype.setItem;
-
-  var pwd = '';
-  var ready = false;
-  var pending = null;
-  var pushing = false;
-  var reloading = false;
-
-  try { pwd = origGet.call(localStorage, PK) || ''; } catch (e) { pwd = ''; }
-
-  function localBlob() {
-    try { return origGet.call(localStorage, KEY) || ''; } catch (e) { return ''; }
-  }
-  function writeLocal(txt) {
-    try { origSet.call(localStorage, KEY, txt); } catch (e) {}
-  }
-  function stamp(txt) {
-    try { var o = JSON.parse(txt); return (o && o.savedAt) || ''; } catch (e) { return ''; }
-  }
-  function reloadOnce() {
-    if (reloading) return;
-    reloading = true;
-    location.reload();
-  }
-
-  /* ---- 攔截 App 的存檔動作，改成同步上傳 ---- */
-  Storage.prototype.setItem = function (k, v) {
-    origSet.call(this, k, v);
-    if (this === localStorage && k === KEY) {
-      if (ready) schedulePush(); else pending = v;
-    }
-  };
-
-  function schedulePush() {
-    clearTimeout(schedulePush._t);
-    schedulePush._t = setTimeout(pushNow, 700);
-  }
-  function pushNow() {
-    if (!pwd || pushing) return;
-    var body = localBlob();
-    if (!body) return;
-    pushing = true;
-    fetch(API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-app-key': pwd },
-      body: body
-    }).then(function () {
-      pushing = false;
-      pending = null;
-    }).catch(function () {
-      pushing = false;
-    });
-  }
-
-  /* ---- 遮罩（登入 / 同步中）---- */
-  function mask(show) {
-    var m = document.getElementById('wjCloudMask');
-    if (m) m.style.display = show ? 'flex' : 'none';
-  }
-  function msg(t, color) {
-    var el = document.getElementById('wjCloudMsg');
-    if (!el) return;
-    el.textContent = t || '';
-    el.style.color = color || '#dc2626';
-  }
-  function boot(showSync) {
-    var box = document.getElementById('wjCloudLogin');
-    if (box) box.style.display = 'none';
-    if (showSync) { msg('正在同步雲端資料…', '#6b7280'); }
-  }
-
-  /* ---- 與雲端對一次 ---- */
-  function syncOnce(cb) {
-    fetch(API, { headers: { 'x-app-key': pwd }, cache: 'no-store' })
-      .then(function (r) {
-        if (r.status === 401) { cb('auth'); return null; }
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.text().then(function (t) {
-          var remote = '';
-          try {
-            var o = JSON.parse(t);
-            remote = (o && typeof o.data === 'string') ? o.data : '';
-          } catch (e) { remote = t; }
-
-          var local = localBlob();
-          var rs = stamp(remote), ls = stamp(local);
-
-          if (remote && rs && (!local || rs > ls)) {
-            writeLocal(remote);
-            cb('adopt');
-            return;
-          }
-          cb(local || remote ? 'ok' : 'empty');
-          if (local && (!remote || ls >= rs)) pushNow();
-        });
-      })
-      .catch(function () { cb('net'); });
-  }
-
-  function afterAuth() {
-    ready = true;
-    mask(false);
-    if (pending) { pending = null; pushNow(); }
-  }
-
-  function start() {
-    if (!pwd) { mask(true); boot(false); return; }
-    mask(true); boot(true);
-    syncOnce(function (st) {
-      if (st === 'auth') {
-        pwd = '';
-        try { localStorage.removeItem(PK); } catch (e) {}
-        mask(true); boot(false);
-        msg('密碼已失效，請重新輸入', '#dc2626');
-        return;
-      }
-      if (st === 'adopt') { reloadOnce(); return; }
-      if (st === 'net') {
-        ready = false;
-        mask(false);
-        return;
-      }
-      afterAuth();
-    });
-  }
-
-  /* ---- 登入按鈕 ---- */
-  document.addEventListener('click', function (e) {
-    if (e.target && e.target.id === 'wjCloudGo') {
-      var input = document.getElementById('wjCloudPwd');
-      var v = (input && input.value || '').trim();
-      if (!v) { msg('請輸入密碼'); return; }
-      msg('驗證中…', '#6b7280');
-      pwd = v;
-      syncOnce(function (st) {
-        if (st === 'auth') { pwd = ''; msg('密碼錯誤'); return; }
-        if (st === 'net') { pwd = ''; msg('連不到雲端，請檢查網絡或 Worker 網址'); return; }
-        try { localStorage.setItem(PK, v); } catch (e) {}
-        if (st === 'adopt') { reloadOnce(); return; }
-        afterAuth();
-      });
-    }
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && e.target && e.target.id === 'wjCloudPwd') {
-      var b = document.getElementById('wjCloudGo');
-      if (b) b.click();
-    }
-  });
-
-  /* ---- 回到前景時檢查遠端是否有更新（多裝置）---- */
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState !== 'visible' || !pwd || !ready || reloading) return;
-    syncOnce(function (st) {
-      if (st === 'adopt') reloadOnce();
-      if (st === 'auth') { pwd = ''; mask(true); boot(false); }
-    });
-  });
-
-  start();
-})();
-
-</script>
 
 <!-- ===== 核心：依公司模板產生 xlsx ===== -->
 <script id="tpl-xlsx" type="text/plain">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</script>
@@ -3217,6 +3034,70 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   }
   window.addEventListener('hashchange', run);
   run();
+})();
+</script>
+
+<!-- ===== 雲端手動同步（Wonder 工作日誌） ===== -->
+<script>
+(function () {
+  /* ① 你的 Worker 網址（結尾不要斜線） */
+  var API = 'https://wonder.zhenrongwang025.workers.dev';
+  var KEY = 'claim-records-v1';     /* App 原本存資料的鍵，不要改 */
+  var PK  = 'wj_cloud_pwd_v1';      /* 這台裝置記住同步密碼 */
+
+  function getPwd() {
+    var p = '';
+    try { p = (localStorage.getItem(PK) || '').trim(); } catch (e) {}
+    if (!p) {
+      p = (window.prompt('請輸入雲端同步密碼（Worker 的 APP_PASSWORD）') || '').trim();
+      if (p) { try { localStorage.setItem(PK, p); } catch (e) {} }
+    }
+    return p;
+  }
+  function clearPwd() { try { localStorage.removeItem(PK); } catch (e) {} }
+
+  function post(path, body) {
+    return fetch(API + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) { return r.json(); });
+  }
+  function auth(pwd) {
+    return post('/api/login', { password: pwd }).then(function (d) { return !!(d && d.ok); });
+  }
+
+  async function upload() {
+    var pwd = getPwd(); if (!pwd) return;
+    if (!(await auth(pwd))) { clearPwd(); alert('密碼錯誤，請再按一次重新輸入'); return; }
+    var raw = '';
+    try { raw = localStorage.getItem(KEY) || ''; } catch (e) {}
+    if (!raw) { alert('這台裝置目前沒有資料可上傳'); return; }
+    var data;
+    try { data = JSON.parse(raw); } catch (e) { alert('本機資料格式異常，無法上傳'); return; }
+    if (!confirm('會用這台裝置的資料「覆蓋」雲端現有資料，確定嗎？')) return;
+    var res = await post('/api/journal/save', { data: data });
+    if (res && res.ok) alert('已上傳到雲端（' + ((data.records && data.records.length) || 0) + ' 筆記錄）');
+    else alert('上傳失敗：' + ((res && res.msg) || '請檢查 Worker 設定'));
+  }
+
+  async function download() {
+    var pwd = getPwd(); if (!pwd) return;
+    if (!(await auth(pwd))) { clearPwd(); alert('密碼錯誤，請再按一次重新輸入'); return; }
+    var r = await fetch(API + '/api/journal/get', { cache: 'no-store' });
+    var res = await r.json();
+    if (!res || !res.data) { alert('雲端還沒有資料，請先在一台裝置按「上傳雲端」'); return; }
+    if (!confirm('會用雲端資料「覆蓋」這台裝置目前的資料，然後重新整理，確定嗎？')) return;
+    try { localStorage.setItem(KEY, JSON.stringify(res.data)); } catch (e) { alert('本機寫入失敗'); return; }
+    location.reload();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var up = document.getElementById('wjCloudUp');
+    var dn = document.getElementById('wjCloudDown');
+    if (up) up.addEventListener('click', function () { upload().catch(function (e) { alert('上傳出錯：' + e.message); }); });
+    if (dn) dn.addEventListener('click', function () { download().catch(function (e) { alert('下載出錯：' + e.message); }); });
+  });
 })();
 </script>
 </body>
