@@ -3103,3 +3103,75 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 </script>
 </body>
 </html>
+
+<script>
+// ========== 雲端同步配置 ==========
+const WORKER_URL = "https://wonder.zhenrongwang025.workers.dev";
+const STORAGE_KEY = "wonder_data";
+const PASSWORD_KEY = "wonder_pwd";
+
+// 從雲端下載
+async function wjCloudDown() {
+  const pwd = localStorage.getItem(PASSWORD_KEY);
+  if (!pwd) {
+    toast("請先解鎖密碼");
+    return false;
+  }
+  try {
+    const res = await fetch(`${WORKER_URL}/get`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: pwd })
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.message || "讀取失敗");
+    if (json.data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(json.data));
+      loadRecords();
+      toast("✅ 已載入雲端資料");
+      return true;
+    } else {
+      toast("雲端尚無資料");
+      return false;
+    }
+  } catch (e) {
+    console.error(e);
+    toast("❌ 下載失敗：" + e.message);
+    return false;
+  }
+}
+
+// 上傳到雲端
+async function wjCloudUp() {
+  const pwd = localStorage.getItem(PASSWORD_KEY);
+  if (!pwd) {
+    toast("請先解鎖密碼");
+    return false;
+  }
+  const raw = localStorage.getItem(STORAGE_KEY);
+  const data = raw ? JSON.parse(raw) : {};
+  try {
+    const res = await fetch(`${WORKER_URL}/save`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: pwd, data })
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.message || "儲存失敗");
+    toast("✅ 已上傳到雲端");
+    return true;
+  } catch (e) {
+    console.error(e);
+    toast("❌ 上傳失敗：" + e.message);
+    return false;
+  }
+}
+
+// 登入解鎖成功後自動拉雲端
+async function afterUnlockCloudSync() {
+  const ok = await wjCloudDown();
+  if (!ok) {
+    await wjCloudUp();
+  }
+}
+</script>
