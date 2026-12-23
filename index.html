@@ -1,0 +1,142 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px Courier; -webkit-text-stroke: #000000}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px Courier; -webkit-text-stroke: #000000; min-height: 16.0px}
+    span.s1 {font-kerning: none}
+  </style>
+</head>
+<body>
+<p class="p1"><span class="s1">&lt;!DOCTYPE html&gt;</span></p>
+<p class="p1"><span class="s1">&lt;html lang="zh-Hant"&gt;</span></p>
+<p class="p1"><span class="s1">&lt;head&gt;</span></p>
+<p class="p1"><span class="s1">&lt;meta charset="utf-8"&gt;</span></p>
+<p class="p1"><span class="s1">&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</span></p>
+<p class="p1"><span class="s1">&lt;title&gt;Wonder 工作日誌｜樣版自動同步&lt;/title&gt;</span></p>
+<p class="p1"><span class="s1">&lt;style&gt;</span></p>
+<p class="p1"><span class="s1">*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}</span></p>
+<p class="p1"><span class="s1">body{padding:16px;background:#f5f5f5}</span></p>
+<p class="p1"><span class="s1">.lock{position:fixed;inset:0;background:rgba(0,0,0,0.2);display:flex;align-items:center;justify-content:center;z-index:99}</span></p>
+<p class="p1"><span class="s1">.box{background:#fff;padding:24px;border-radius:16px;width:min(360px,90%)}</span></p>
+<p class="p1"><span class="s1">input{width:100%;padding:10px;margin:8px 0;border:1px solid #ccc;border-radius:8px}</span></p>
+<p class="p1"><span class="s1">button{padding:10px 16px;border:none;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer}</span></p>
+<p class="p1"><span class="s1">table{width:100%;border-collapse:collapse;margin-top:16px;background:#fff}</span></p>
+<p class="p1"><span class="s1">th,td{border:1px solid #ddd;padding:10px;text-align:left}</span></p>
+<p class="p1"><span class="s1">.ctrl{margin:12px 0;display:flex;gap:8px}</span></p>
+<p class="p1"><span class="s1">&lt;/style&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/head&gt;</span></p>
+<p class="p1"><span class="s1">&lt;body&gt;</span></p>
+<p class="p1"><span class="s1">&lt;div class="lock" id="lockWrap"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;div class="box"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;h3&gt;登入&lt;/h3&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;input type="password" id="pwdInput" placeholder="輸入密碼"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;button id="loginBtn"&gt;登入&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/div&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;div id="mainWrap" hidden&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;div class="ctrl"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;button id="addBtn"&gt;新增紀錄&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;button id="exportBtn"&gt;匯出Excel（預留）&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;table&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;thead&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;tr&gt;&lt;th&gt;日期&lt;/th&gt;&lt;th&gt;說明&lt;/th&gt;&lt;th&gt;幣別&lt;/th&gt;&lt;th&gt;金額&lt;/th&gt;&lt;th&gt;備註&lt;/th&gt;&lt;th&gt;操作&lt;/th&gt;&lt;/tr&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/thead&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;tbody id="tableBody"&gt;&lt;/tbody&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/table&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/div&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;script&gt;</span></p>
+<p class="p1"><span class="s1">const API = "/api";</span></p>
+<p class="p1"><span class="s1">let listData = [];</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">// 渲染表格</span></p>
+<p class="p1"><span class="s1">function render(){</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const tb = document.getElementById("tableBody");</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>tb.innerHTML = "";</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>listData.forEach((row,idx)=&gt;{</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const tr = document.createElement("tr");</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>tr.innerHTML = `</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;td&gt;${row.date}&lt;/td&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;td&gt;${row.desc}&lt;/td&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;td&gt;${row.currency}&lt;/td&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;td&gt;${row.amount}&lt;/td&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;td&gt;${row.remark}&lt;/td&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;td&gt;&lt;button data-i="${idx}" class="del"&gt;刪除&lt;/button&gt;&lt;/td&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>`;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>tb.appendChild(tr);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>})</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>document.querySelectorAll(".del").forEach(b=&gt;{</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>b.onclick = async ()=&gt;{</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const i = Number(b.dataset.i);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>listData.splice(i,1);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>await saveCloud();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>render();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>})</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">// 自動儲存到雲端</span></p>
+<p class="p1"><span class="s1">async function saveCloud(){</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>await fetch(`${API}/save`,{</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>method:"POST",</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>headers:{"Content-Type":"application/json"},</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>body:JSON.stringify({data:listData})</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>})</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">// 從雲端讀取</span></p>
+<p class="p1"><span class="s1">async function loadCloud(){</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const res = await fetch(`${API}/load`);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const json = await res.json();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(json.data) listData = json.data;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>render();</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">// 登入</span></p>
+<p class="p1"><span class="s1">document.getElementById("loginBtn").onclick = async ()=&gt;{</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const pwd = document.getElementById("pwdInput").value.trim();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const r = await fetch(`${API}/login`,{</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>method:"POST",</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>headers:{"Content-Type":"application/json"},</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>body:JSON.stringify({password:pwd})</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>})</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const ok = await r.json();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(ok.ok){</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>document.getElementById("lockWrap").hidden = true;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>document.getElementById("mainWrap").hidden = false;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>await loadCloud();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}else{</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>alert("密碼錯誤");</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">// 新增</span></p>
+<p class="p1"><span class="s1">document.getElementById("addBtn").onclick = async ()=&gt;{</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>listData.push({</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>date: new Date().toLocaleDateString(),</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>desc:"",</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>currency:"HKD",</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>amount:0,</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>remark:""</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>})</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>await saveCloud();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>render();</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">// 匯出按鈕（只是佔位，還沒有對齊舊版格式）</span></p>
+<p class="p1"><span class="s1">document.getElementById("exportBtn").onclick = ()=&gt;{</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>alert("匯出功能待後續替換成你原來的版本");</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p1"><span class="s1">&lt;/script&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/body&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/html&gt;</span></p>
+</body>
+</html>
