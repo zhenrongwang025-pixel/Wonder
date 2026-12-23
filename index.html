@@ -3120,6 +3120,25 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind); else bind();
 })();
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind); else bind();
+
+// ↓ 就貼在這裡！下面這段
+(function autoDownloadAfterLogin() {
+  const lock = document.querySelector('.lock-mask');
+  if (!lock) return;
+  const watch = new MutationObserver(() => {
+    if (lock.hidden) {
+      watch.disconnect();
+      cloudDown();
+    }
+  });
+  watch.observe(lock, { attributes: true, attributeFilter: ['hidden'] });
+})();
+// ↑ 貼到這裡為止
+
+})();
+</script>
+
 </script>
 </body>
 </html>
